@@ -3,19 +3,8 @@
   const keys = document.getElementById("saveKeys");
   const band = document.getElementById("savedBand");
   const toast = document.getElementById("toast");
-  const clock = document.getElementById("bufClock");
   const pad = (n) => String(n).padStart(2, "0");
   let toastTimer;
-
-  // The buffer fills up once on load, like the app's replay bar.
-  const total = 120;
-  const start = performance.now();
-  const fill = (t) => {
-    const s = Math.min(total, Math.round(((t - start) / 1400) * total));
-    clock.textContent = `${Math.floor(s / 60)}:${pad(s % 60)} / 2:00`;
-    if (s < total) requestAnimationFrame(fill);
-  };
-  requestAnimationFrame(fill);
 
   function save() {
     band.classList.remove("flash");
@@ -59,8 +48,39 @@
     });
   });
 
+  // How it works: one step at a time. Moves on by itself, left to right, until someone clicks a step.
+  const stepper = document.getElementById("stepper");
+  if (stepper) {
+    const tabs = [...stepper.querySelectorAll(".steps button")];
+    const texts = [...stepper.querySelectorAll(".step-text p")];
+    const fill = document.createElement("span");
+    fill.className = "fill";
+    stepper.querySelector(".steps").append(fill);
+    let current = 0, timer, idle;
+    const show = (i) => {
+      current = i;
+      tabs.forEach((t, j) => t.setAttribute("aria-selected", String(j === i)));
+      texts.forEach((p, j) => p.classList.toggle("active", j === i));
+      fill.style.width = `${(i * 100) / tabs.length}%`;
+    };
+    const auto = () => {
+      clearInterval(timer);
+      timer = setInterval(() => show((current + 1) % tabs.length), 4500);
+    };
+    tabs.forEach((t, i) => t.addEventListener("click", () => {
+      show(i);
+      clearInterval(timer);
+      clearTimeout(idle);
+      idle = setTimeout(auto, 12000);  // starts cycling again after a while without clicks
+    }));
+    stepper.addEventListener("mouseenter", () => clearInterval(timer));
+    stepper.addEventListener("mouseleave", () => { clearTimeout(idle); idle = setTimeout(auto, 3000); });
+    show(0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) auto();
+  }
+
   if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-    const els = document.querySelectorAll(".facts, .section-title, .card, .render-copy p, .list, .pipeline li, .note, .settings-shot .frame, .settings-copy p, .panel");
+    const els = document.querySelectorAll(".section-title, .card, .render > p, .stepper, .panel");
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (en.isIntersecting) {
