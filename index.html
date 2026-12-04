@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightstop: instant replay for Linux</title>
+<meta name="description" content="Instant replay and recording for Linux. Reads frames straight from the display and encodes them on your GPU. HDR, per-app capture, and a Render tab for after the fact.">
+<meta name="theme-color" content="#0c0d10">
+<meta property="og:title" content="Lightstop: instant replay for Linux">
+<meta property="og:description" content="Press one key and keep the last two minutes. Captured from the display, encoded on the GPU.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="/" aria-label="Lightstop home">
+    <img src="/icon.svg" alt="" width="34" height="34">
+    <span>Lightstop</span>
+  </a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a class="gh" href="https://github.com/Ultiminium/Lightstop">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="rec"></span>Instant replay for Linux</p>
+      <h1><span>Press one key.</span><span><em>Keep the last</em></span><span>two minutes.</span></h1>
+      <p class="lede">Lightstop keeps your screen and sound in memory the whole time. When something happens, press
+        a hotkey and it becomes a clip. Frames come straight from the display and are encoded on your GPU.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Ultiminium/Lightstop/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          Download 0.1.0
+        </a>
+        <a class="btn" href="https://github.com/Ultiminium/Lightstop">Source code</a>
+      </div>
+      <p class="meta">Arch Linux package · AMD and Intel GPUs · Free and open source (MPL-2.0)</p>
+    </div>
+
+    <div class="tryit" aria-label="Try the hotkey">
+      <button class="keys" id="saveKeys" type="button" aria-describedby="tryHint">
+        <kbd>Alt</kbd><span class="plus">+</span><kbd>F10</kbd>
+      </button>
+      <p id="tryHint" class="hint">Press it (or click) to save the replay</p>
+    </div>
+  </section>
+
+  <section class="buffer" aria-hidden="true">
+    <div class="buffer-head">
+      <span class="mono">REPLAY BUFFER</span>
+      <span class="mono dim" id="bufClock">2:00 / 2:00</span>
+    </div>
+    <div class="strip" id="strip">
+      <div class="ticks"></div>
+      <div class="saved" id="savedBand"></div>
+      <div class="playhead"><span class="mono">NOW</span></div>
+    </div>
+    <div class="buffer-foot mono dim">
+      <span>−2:00</span><span>−1:30</span><span>−1:00</span><span>−0:30</span><span>0:00</span>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="shot shot-hero">
+    <figure class="frame">
+      <img src="/img/home.webp" alt="The Lightstop app: instant replay on, holding the last two minutes, with recent clips below" width="2160" height="1362">
+    </figure>
+  </section>
+
+  <section class="facts">
+    <div class="fact">
+      <strong>0</strong>
+      <span>dropped frames at 2560×1440, 120 FPS, HDR</span>
+    </div>
+    <div class="fact">
+      <strong>3</strong>
+      <span>codecs on the GPU: H.264, HEVC, AV1</span>
+    </div>
+    <div class="fact">
+      <strong>0</strong>
+      <span>dialogs. No screen-share prompt, no portal picker</span>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2 class="section-title"><span class="mono">01</span>What it does</h2>
+    <div class="grid">
+      <article class="card wide">
+        <h3>Instant replay</h3>
+        <p>The last few minutes are always held in RAM. You pick how long, from seconds to hours. Save all of it or
+          just the last 30 seconds. With replay off, nothing is captured until you record.</p>
+      </article>
+      <article class="card">
+        <h3>Native resolution and refresh rate</h3>
+        <p>Every recorded frame is a frame your monitor showed. 144 Hz, 240 Hz and VRR work, and so do fullscreen
+          games that skip the compositor.</p>
+      </article>
+      <article class="card">
+        <h3>HDR stays HDR</h3>
+        <p>An HDR desktop is recorded as 10-bit HEVC with BT.2020 and PQ. You can tone-map to SDR for sharing
+          instead.</p>
+      </article>
+      <article class="card">
+        <h3>Record specific apps</h3>
+        <p>Choose the apps to record, with or without their sound, even when other windows cover them. Needs KDE
+          Plasma.</p>
+      </article>
+      <article class="card">
+        <h3>Presets or exact numbers</h3>
+        <p>Performance, Balanced or Maximum. Or set your own resolution, frame rate and bitrate: 241 FPS is fine.
+          Balanced keeps nametags and chat readable at 1440p.</p>
+      </article>
+      <article class="card">
+        <h3>Hotkeys in fullscreen games</h3>
+        <p>Set a hotkey by pressing the keys you want. Lightstop registers it with your desktop, with no
+          confirmation dialog, and it works in fullscreen games too.</p>
+      </article>
+      <article class="card">
+        <h3>Separate audio tracks</h3>
+        <p>Desktop audio and your microphone are recorded as separate tracks through PipeWire, and follow your
+          default device when you switch headphones.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="render">
+    <div class="render-copy">
+      <h2 class="section-title"><span class="mono">02</span>Render tab</h2>
+      <p>Fix a clip after the fact, right in the app.</p>
+      <ul class="list">
+        <li><b>Trim</b> to the part that matters.</li>
+        <li><b>Higher frame rates</b> by motion interpolation, frame blending or duplication.</li>
+        <li><b>Motion blur</b>, as much of each frame as you want.</li>
+        <li><b>Upscale or downscale</b> with Lanczos, bicubic, spline, nearest for pixel art, or on the GPU.</li>
+        <li><b>Re-encode</b> on the GPU for speed or the CPU for smaller files. HDR clips stay HDR.</li>
+      </ul>
+    </div>
+    <figure class="frame tilt">
+      <img src="/img/render.webp" alt="The Render tab: clip, trim, frame rate, motion blur and resolution options" width="2160" height="1362" loading="lazy">
+    </figure>
+  </section>
+
+  <section class="how" id="how">
+    <h2 class="section-title"><span class="mono">03</span>How it works</h2>
+    <ol class="pipeline">
+      <li><span class="mono step">Display</span><p>A small helper reads the framebuffer the GPU sends to your monitor, once per refresh. Below the compositor, so it works on Plasma, GNOME, Hyprland, Sway and X11.</p></li>
+      <li><span class="mono step">GPU shader</span><p>Planes, cursor and the display's colour pipeline are put together and converted on the GPU. Pixels never pass through the CPU.</p></li>
+      <li><span class="mono step">Video engine</span><p>The GPU's own encoder (VAAPI) compresses each frame as H.264, HEVC or AV1.</p></li>
+      <li><span class="mono step">RAM</span><p>Encoded video and audio wait in a ring buffer in memory.</p></li>
+      <li><span class="mono step">Clip</span><p>On the hotkey, the buffer is written to MP4 or MKV under a temporary name, then renamed, so a crash never leaves a broken file.</p></li>
+    </ol>
+    <p class="note">Only the capture helper has an elevated permission, the one needed to read the screen. It's
+      granted once when the package is installed. Lightstop never asks for a password while it runs.</p>
+  </section>
+
+  <section class="settings-shot">
+    <figure class="frame">
+      <img src="/img/settings.webp" alt="Lightstop settings: capture, quality preset, codec, HDR, file type and mouse pointer" width="2160" height="1362" loading="lazy">
+    </figure>
+    <div class="settings-copy">
+      <h2 class="section-title"><span class="mono">04</span>Everything in the app</h2>
+      <p>Every option is in Settings, nothing to edit by hand, and any number can be a custom value. If a hotkey is
+        already taken, Lightstop tells you by what. Close the window and replay keeps running from the tray.</p>
+    </div>
+  </section>
+
+  <section class="install" id="install">
+    <h2 class="section-title"><span class="mono">05</span>Install</h2>
+    <div class="install-grid">
+      <div class="panel">
+        <h3>Arch Linux and CachyOS, Manjaro, EndeavourOS</h3>
+        <p>Download the package from the <a href="https://github.com/Ultiminium/Lightstop/releases/latest">latest release</a>, then:</p>
+        <div class="code"><pre><code>sudo pacman -U lightstop-0.1.0-1-x86_64.pkg.tar.zst</code></pre><button class="copy" type="button">Copy</button></div>
+        <p class="dim">AUR package (<code>yay -S lightstop</code>) coming soon.</p>
+      </div>
+      <div class="panel">
+        <h3>Other distributions</h3>
+        <p>Build from source with CMake:</p>
+        <div class="code"><pre><code>git clone https://github.com/Ultiminium/Lightstop
+cd Lightstop
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+      <div class="panel reqs">
+        <h3>You need</h3>
+        <ul>
+          <li>An AMD or Intel GPU with VAAPI encoding. NVIDIA isn't supported yet.</li>
+          <li>PipeWire for audio. Without it, video only.</li>
+          <li>FFmpeg 6 or newer, Mesa, Qt 6.5 or newer.</li>
+          <li>KDE Plasma for recording specific apps. Everything else works on any desktop.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="brand small"><img src="/icon.svg" alt="" width="24" height="24"><span>Lightstop</span></div>
+  <p>Free and open source under the <a href="https://github.com/Ultiminium/Lightstop/blob/main/LICENSE">Mozilla Public License 2.0</a>. © 2026 Ultiminium.</p>
+  <p><a href="https://github.com/Ultiminium/Lightstop">GitHub</a> · <a href="https://github.com/Ultiminium/Lightstop/issues">Report a bug</a> · <a href="https://github.com/Ultiminium/Lightstop/blob/main/CONTRIBUTING.md">Contribute</a></p>
+</footer>
+
+<script src="/main.js" defer></script>
+</body>
+</html>
